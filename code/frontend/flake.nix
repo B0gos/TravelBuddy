@@ -14,10 +14,10 @@ outputs = { self, nixpkgs, flake-utils }:
           allowUnfree = true;
         };
       };
-      buildToolsVersion = "35.0.0-rc4";
+      buildToolsVersion = "33.0.1";
       androidComposition = pkgs.androidenv.composeAndroidPackages {
-        buildToolsVersions = [ buildToolsVersion "35.0.0-rc4" ];
-        platformVersions = [ "35" ];
+        buildToolsVersions = [ buildToolsVersion ];
+        platformVersions = [ "34" ];
         abiVersions = [ "arm64-v8a" ];
       };
       androidSdk = androidComposition.androidsdk;
@@ -26,6 +26,7 @@ outputs = { self, nixpkgs, flake-utils }:
       devShell =
         with pkgs; mkShell rec {
           ANDROID_HOME = "${androidSdk}/libexec/android-sdk";
+          GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${androidSdk}/libexec/android-sdk/build-tools/${buildToolsVersion}/aapt2"; 
           buildInputs = [
             flutter
             androidSdk # The customized SDK that we've made above
