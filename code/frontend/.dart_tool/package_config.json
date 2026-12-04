@@ -51,15 +51,27 @@
     },
     {
       "name": "flutter_lints",
-      "rootUri": "file:///home/humanp/.pub-cache/hosted/pub.dev/flutter_lints-4.0.0",
+      "rootUri": "file:///home/humanp/.pub-cache/hosted/pub.dev/flutter_lints-5.0.0",
       "packageUri": "lib/",
-      "languageVersion": "3.1"
+      "languageVersion": "3.5"
     },
     {
       "name": "flutter_test",
       "rootUri": "file:///nix/store/k5ay0vvs7yvncvmgd7izch1m86h8jfzc-flutter-wrapped-3.24.4-sdk-links/packages/flutter_test",
       "packageUri": "lib/",
       "languageVersion": "3.3"
+    },
+    {
+      "name": "http",
+      "rootUri": "file:///home/humanp/.pub-cache/hosted/pub.dev/http-1.6.0",
+      "packageUri": "lib/",
+      "languageVersion": "3.4"
+    },
+    {
+      "name": "http_parser",
+      "rootUri": "file:///home/humanp/.pub-cache/hosted/pub.dev/http_parser-4.0.2",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
     },
     {
       "name": "leak_tracker",
@@ -81,9 +93,9 @@
     },
     {
       "name": "lints",
-      "rootUri": "file:///home/humanp/.pub-cache/hosted/pub.dev/lints-4.0.0",
+      "rootUri": "file:///home/humanp/.pub-cache/hosted/pub.dev/lints-5.0.0",
       "packageUri": "lib/",
-      "languageVersion": "3.1"
+      "languageVersion": "3.5"
     },
     {
       "name": "matcher",
@@ -152,6 +164,12 @@
       "languageVersion": "3.2"
     },
     {
+      "name": "typed_data",
+      "rootUri": "file:///home/humanp/.pub-cache/hosted/pub.dev/typed_data-1.4.0",
+      "packageUri": "lib/",
+      "languageVersion": "3.5"
+    },
+    {
       "name": "vector_math",
       "rootUri": "file:///home/humanp/.pub-cache/hosted/pub.dev/vector_math-2.1.4",
       "packageUri": "lib/",
@@ -164,13 +182,19 @@
       "languageVersion": "3.3"
     },
     {
+      "name": "web",
+      "rootUri": "file:///home/humanp/.pub-cache/hosted/pub.dev/web-1.1.1",
+      "packageUri": "lib/",
+      "languageVersion": "3.4"
+    },
+    {
       "name": "frontend",
       "rootUri": "../",
       "packageUri": "lib/",
       "languageVersion": "3.5"
     }
   ],
-  "generated": "2026-12-02T23:03:25.891956Z",
+  "generated": "2026-12-03T02:55:43.763814Z",
   "generator": "pub",
   "generatorVersion": "3.5.4",
   "flutterRoot": "file:///nix/store/k5ay0vvs7yvncvmgd7izch1m86h8jfzc-flutter-wrapped-3.24.4-sdk-links",
