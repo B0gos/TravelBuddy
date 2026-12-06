@@ -25,4 +25,4 @@ jobs:
         with:
           context: ./code/backend/src/
           push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/TravelBuddy-Backend:latest
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/travelbuddy-backend:latest
