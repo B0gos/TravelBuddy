@@ -7,7 +7,7 @@ on:
     branches: [ master ]
 
 jobs:
-  build-n-deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -26,3 +26,16 @@ jobs:
           context: ./code/backend/src/
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/travelbuddy-backend:latest
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    if: success() # Only run if tests pass
+    steps:
+      - name: Redeploy to Hosting Provider
+        run: |
+          curl -fsS https://backboard.railway.com/graphql/v2 \
+            -H "Project-Access-Token: ${{ secrets.RAILWAY_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{"query":"mutation { serviceInstanceRedeploy(serviceId: \"2c1292e4-d78b-470e-b5b2-6ba9b24241fc\", environmentId: \"2f5a17e8-44e4-43a8-a216-3859b9b14855\") }"}'
+
