@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 
-# Http packages
-import 'package:http/http.dart' as http;
-import 'package:material_ui/material_ui.dart';
-
+import 'new_itinerary_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -117,6 +114,13 @@ class _MyHomePageState extends State<MyHomePage> {
               '$_counter',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
+              const SizedBox(height: 24),
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(builder: (_) => const NewItineraryPage()),
+                ),
+                child: const Text('Plan a trip'),
+              ),
           ],
         ),
       ),
