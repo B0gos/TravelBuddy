@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'objects/itinerary.dart';
-import 'objects/itinerary-item.dart';
+import '../objects/itinerary.dart';
+import '../objects/itinerary-item.dart';
 
 class NewItineraryPage extends StatefulWidget {
   const NewItineraryPage({super.key});

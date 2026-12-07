@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frontend/new_itinerary_page.dart';
+import 'package:frontend/views/new_itinerary_page.dart';
 
 void main() {
   testWidgets('empty form explains all three missing fields', (tester) async {

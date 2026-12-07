@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'new_itinerary_page.dart';
+import 'views/new_itinerary_page.dart';
 
 void main() {
   runApp(const MyApp());
