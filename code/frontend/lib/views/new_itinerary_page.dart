@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../objects/itinerary.dart';
 import '../objects/itinerary-item.dart';
+import 'edit_itinerary_page.dart';
 
 class NewItineraryPage extends StatefulWidget {
   const NewItineraryPage({super.key});
@@ -41,6 +42,14 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
     if (!form.validate()) return;
     form.save();
     FocusScope.of(context).unfocus();
+  }
+
+  Future<void> _editPreview(Itinerary preview) async {
+    final edited = await Navigator.of(context).push<Itinerary>(
+      MaterialPageRoute(builder: (_) => EditItineraryPage(itinerary: preview)),
+    );
+    if (!mounted || edited == null) return;
+    setState(() => _preview = edited);
   }
 
   @override
@@ -153,7 +162,8 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
                 ),
                 const SizedBox(height: 4),
                 Text('Trip budget: \$${preview.budget.toStringAsFixed(2)}'),
-                const Text('Sample activities for the first two days.'),
+                if (preview.items.isEmpty)
+                  const Text('No activities in this itinerary.'),
                 const SizedBox(height: 8),
                 for (final day in preview.itemsByDay.entries)
                   Card(
@@ -164,7 +174,9 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
                         children: [
                           Text(
                             localizations.formatFullDate(day.key),
-                            style: theme.textTheme.titleMedium,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           for (final activity in day.value)
                             Padding(
@@ -175,6 +187,11 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
                       ),
                     ),
                   ),
+                const SizedBox(height: 16),
+                OutlinedButton(
+                  onPressed: () => _editPreview(preview),
+                  child: const Text('Edit itinerary'),
+                ),
               ],
             ],
           ),
