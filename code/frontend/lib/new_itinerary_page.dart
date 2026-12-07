@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'objects/itinerary.dart';
+import 'objects/itinerary-item.dart';
+
 class NewItineraryPage extends StatefulWidget {
   const NewItineraryPage({super.key});
 
@@ -11,7 +14,7 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
   final _formKey = GlobalKey<FormState>();
   final _destination = TextEditingController();
   final _budget = TextEditingController();
-  _ItineraryPreview? _preview;
+  Itinerary? _preview;
 
   @override
   void dispose() {
@@ -76,9 +79,12 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
                           value == null ? 'Select your travel dates.' : null,
                       onSaved: (value) {
                         setState(() {
-                          _preview = _ItineraryPreview(
+                          final dates = value!;
+                          _preview = Itinerary(
                             destination: _destination.text.trim(),
-                            dates: value!,
+                            startDate: dates.start,
+                            endDate: dates.end,
+                            items: _sampleActivities(dates),
                             budget: double.parse(_budget.text.trim()),
                           );
                         });
@@ -95,7 +101,7 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
                                 dates == null
                                     ? 'Select travel dates'
                                     : '${localizations.formatMediumDate(dates.start)} – '
-                                          '${localizations.formatMediumDate(dates.end)}',
+                                        '${localizations.formatMediumDate(dates.end)}',
                               ),
                             ),
                             if (field.errorText != null)
@@ -149,7 +155,7 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
                 Text('Trip budget: \$${preview.budget.toStringAsFixed(2)}'),
                 const Text('Sample activities for the first two days.'),
                 const SizedBox(height: 8),
-                for (final (date, activities) in preview.days)
+                for (final day in preview.itemsByDay.entries)
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -157,13 +163,13 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            localizations.formatFullDate(date),
+                            localizations.formatFullDate(day.key),
                             style: theme.textTheme.titleMedium,
                           ),
-                          for (final activity in activities)
+                          for (final activity in day.value)
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
-                              child: Text(activity),
+                              child: Text(activity.title),
                             ),
                         ],
                       ),
@@ -178,25 +184,14 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
   }
 }
 
-class _ItineraryPreview {
-  const _ItineraryPreview({
-    required this.destination,
-    required this.dates,
-    required this.budget,
-  });
-
-  final String destination;
-  final DateTimeRange dates;
-  final double budget;
-
-  
-  // hard coded for now
-  List<(DateTime, List<String>)> get days => [
-    (dates.start, const ['Explore downtown', 'Try a local restaurant']),
-    if (dates.end.isAfter(dates.start))
-      (
-        DateUtils.addDaysToDate(dates.start, 1),
-        const ['Visit a museum', 'Walk through a neighborhood park'],
-      ),
+List<ItineraryItem> _sampleActivities(DateTimeRange dates) {
+  final secondDay = DateUtils.addDaysToDate(dates.start, 1);
+  return [
+    ItineraryItem(date: dates.start, title: 'Explore downtown'),
+    ItineraryItem(date: dates.start, title: 'Try a local restaurant'),
+    if (dates.end.isAfter(dates.start)) ...[
+      ItineraryItem(date: secondDay, title: 'Visit a museum'),
+      ItineraryItem(date: secondDay, title: 'Walk through a neighborhood park'),
+    ],
   ];
 }
