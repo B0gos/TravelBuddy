@@ -1,5 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../helpers/export.dart';
+import '../helpers/itinerary_files.dart'
+    if (dart.library.js_interop) '../helpers/itinerary_files_web.dart'
+    as files;
 import '../objects/itinerary.dart';
 import '../objects/itinerary-item.dart';
 import 'edit_itinerary_page.dart';
@@ -13,9 +18,12 @@ class NewItineraryPage extends StatefulWidget {
 
 class _NewItineraryPageState extends State<NewItineraryPage> {
   final _formKey = GlobalKey<FormState>();
+  final _dateFieldKey = GlobalKey<FormFieldState<DateTimeRange>>();
   final _destination = TextEditingController();
   final _budget = TextEditingController();
   Itinerary? _preview;
+  bool _showingImportedTrip = false;
+  bool _isImporting = false;
 
   @override
   void dispose() {
@@ -26,11 +34,17 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
 
   Future<void> _pickDates(FormFieldState<DateTimeRange> field) async {
     final today = DateUtils.dateOnly(DateTime.now());
+    final initial = field.value;
+    final lastDate = DateTime(today.year + 2, 12, 31);
     final picked = await showDateRangePicker(
       context: context,
-      firstDate: today,
-      lastDate: DateTime(today.year + 2, 12, 31),
-      initialDateRange: field.value,
+      firstDate: initial != null && initial.start.isBefore(today)
+          ? initial.start
+          : today,
+      lastDate: initial != null && initial.end.isAfter(lastDate)
+          ? initial.end
+          : lastDate,
+      initialDateRange: initial,
     );
     if (field.mounted && picked != null) {
       field.didChange(picked);
@@ -52,6 +66,91 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
     setState(() => _preview = edited);
   }
 
+  Future<void> _importItinerary() async {
+    if (_isImporting) return;
+    setState(() => _isImporting = true);
+    try {
+      final source = await files.readItineraryFile();
+      if (!mounted || source == null) return;
+      final trip = decodeItinerary(source);
+      _destination.text = trip.destination;
+      _budget.text = trip.budget.toStringAsFixed(2);
+      _dateFieldKey.currentState?.didChange(
+        DateTimeRange(start: trip.startDate, end: trip.endDate),
+      );
+      setState(() {
+        _preview = trip;
+        _showingImportedTrip = true;
+      });
+      FocusScope.of(context).unfocus();
+    } on FormatException catch (error) {
+      _showFileError(error.message);
+    } catch (_) {
+      _showFileError('Could not read the itinerary file.');
+    } finally {
+      if (mounted) setState(() => _isImporting = false);
+    }
+  }
+
+  void _exportItinerary(Itinerary itinerary) {
+    try {
+      files.downloadItineraryFile(encodeItinerary(itinerary));
+    } catch (_) {
+      _showFileError('Could not download the itinerary file.');
+    }
+  }
+
+  void _showFileError(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
+  Widget _itineraryActions(Itinerary itinerary) {
+    const style = ButtonStyle(
+      minimumSize: WidgetStatePropertyAll(Size(0, 48)),
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
+      ),
+    );
+    final edit = FilledButton.tonalIcon(
+      onPressed: () => _editPreview(itinerary),
+      style: style,
+      icon: const Icon(Icons.edit_outlined, size: 18),
+      label: const Text('Edit itinerary'),
+    );
+    if (!kIsWeb) return edit;
+
+    final export = OutlinedButton.icon(
+      onPressed: () => _exportItinerary(itinerary),
+      style: style,
+      icon: const Icon(Icons.download_outlined, size: 18),
+      label: const Text('Export itinerary'),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+        if (constraints.maxWidth < 340 * scale) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [edit, const SizedBox(height: 12), export],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: edit),
+            const SizedBox(width: 12),
+            Expanded(child: export),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final localizations = MaterialLocalizations.of(context);
@@ -66,6 +165,15 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
             children: [
+              if (kIsWeb)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: _isImporting ? null : _importItinerary,
+                    icon: const Icon(Icons.upload_file),
+                    label: const Text('Import itinerary'),
+                  ),
+                ),
               Form(
                 key: _formKey,
                 child: Column(
@@ -84,10 +192,12 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
                     ),
                     const SizedBox(height: 16),
                     FormField<DateTimeRange>(
+                      key: _dateFieldKey,
                       validator: (value) =>
                           value == null ? 'Select your travel dates.' : null,
                       onSaved: (value) {
                         setState(() {
+                          _showingImportedTrip = false;
                           final dates = value!;
                           _preview = Itinerary(
                             destination: _destination.text.trim(),
@@ -110,7 +220,7 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
                                 dates == null
                                     ? 'Select travel dates'
                                     : '${localizations.formatMediumDate(dates.start)} – '
-                                        '${localizations.formatMediumDate(dates.end)}',
+                                          '${localizations.formatMediumDate(dates.end)}',
                               ),
                             ),
                             if (field.errorText != null)
@@ -157,7 +267,9 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
               if (preview != null) ...[
                 const SizedBox(height: 32),
                 Text(
-                  'Sample itinerary for ${preview.destination}',
+                  _showingImportedTrip
+                      ? 'Itinerary for ${preview.destination}'
+                      : 'Sample itinerary for ${preview.destination}',
                   style: theme.textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 4),
@@ -187,11 +299,8 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
                       ),
                     ),
                   ),
-                const SizedBox(height: 16),
-                OutlinedButton(
-                  onPressed: () => _editPreview(preview),
-                  child: const Text('Edit itinerary'),
-                ),
+                const SizedBox(height: 20),
+                _itineraryActions(preview),
               ],
             ],
           ),
