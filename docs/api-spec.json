@@ -1,0 +1,25 @@
+{
+	name: 
+	userId:
+
+	itineries: {
+		{
+			title:
+			destination:
+			startDate:
+			endDate:
+			budget:
+			events: {
+	  			{
+	   				startTime:
+	   				endTime:
+		   			location:
+		   			title:
+	   				description:
+	  			},
+				...
+			}
+ 	 	},
+		...
+	}
+}
