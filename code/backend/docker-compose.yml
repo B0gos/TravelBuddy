@@ -4,6 +4,9 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000/tcp"
+    environment:
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
     networks:
       public:
       database:

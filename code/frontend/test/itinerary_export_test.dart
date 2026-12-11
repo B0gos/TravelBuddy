@@ -33,6 +33,33 @@ void main() {
     );
   });
 
+  test('exports place IDs without retaining Google-provided place text', () {
+    const placeId = 'ChIJexample123';
+    final itineraryWithPlace = Itinerary(
+      destination: 'Seattle',
+      startDate: first,
+      endDate: second,
+      budget: 500.25,
+      items: [
+        ItineraryItem(
+          date: first,
+          title: 'Pike Place Market',
+          googlePlaceId: placeId,
+        ),
+      ],
+    );
+
+    final encoded = encodeItinerary(itineraryWithPlace);
+    final activity = (jsonDecode(encoded)['activities'] as List).single as Map;
+    expect(activity['title'], 'Google Maps place');
+    expect(activity['googlePlaceId'], placeId);
+
+    final restored = decodeItinerary(encoded).items.single;
+    expect(restored.googlePlaceId, placeId);
+    expect(restored.title, 'Google Maps place');
+    expect(encoded, isNot(contains('Pike Place Market')));
+  });
+
   test('rejects invalid, unsupported, and out-of-range itinerary data', () {
     final valid = jsonDecode(encodeItinerary(trip)) as Map<String, dynamic>;
     final invalidFiles = [

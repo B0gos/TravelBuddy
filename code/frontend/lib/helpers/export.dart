@@ -13,7 +13,13 @@ String encodeItinerary(Itinerary itinerary) {
     'budget': itinerary.budget,
     'activities': [
       for (final item in itinerary.items)
-        {'date': _calendarDate(item.date), 'title': item.title},
+        {
+          'date': _calendarDate(item.date),
+          'title': item.googlePlaceId == null
+              ? item.title
+              : 'Google Maps place',
+          if (item.googlePlaceId != null) 'googlePlaceId': item.googlePlaceId,
+        },
     ],
   });
 }
@@ -54,6 +60,14 @@ Itinerary decodeItinerary(String source) {
       throw const FormatException('The itinerary has an invalid activity.');
     }
     final title = activity['title'];
+    final googlePlaceId = activity['googlePlaceId'];
+    String? validGooglePlaceId;
+    if (googlePlaceId != null) {
+      if (googlePlaceId is! String || googlePlaceId.trim().isEmpty) {
+        throw const FormatException('The itinerary has an invalid activity.');
+      }
+      validGooglePlaceId = googlePlaceId;
+    }
     final date = _readCalendarDate(activity['date']);
     if (title is! String ||
         title.trim().isEmpty ||
@@ -61,7 +75,13 @@ Itinerary decodeItinerary(String source) {
         date.isAfter(endDate)) {
       throw const FormatException('The itinerary has an invalid activity.');
     }
-    items.add(ItineraryItem(date: date, title: title));
+    items.add(
+      ItineraryItem(
+        date: date,
+        title: title,
+        googlePlaceId: validGooglePlaceId,
+      ),
+    );
   }
 
   return Itinerary(

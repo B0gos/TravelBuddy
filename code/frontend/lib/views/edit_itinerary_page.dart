@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../helpers/google_places_api.dart';
 import '../objects/itinerary-item.dart';
 import '../objects/itinerary.dart';
+import '../objects/google-place.dart';
+import 'google_place_search_page.dart';
 
 class EditItineraryPage extends StatefulWidget {
-  const EditItineraryPage({super.key, required this.itinerary});
+  const EditItineraryPage({
+    super.key,
+    required this.itinerary,
+    this.placesApi,
+  });
 
   final Itinerary itinerary;
+  final GooglePlacesApi? placesApi;
 
   @override
   State<EditItineraryPage> createState() => _EditItineraryPageState();
@@ -14,6 +22,22 @@ class EditItineraryPage extends StatefulWidget {
 
 class _EditItineraryPageState extends State<EditItineraryPage> {
   late final _days = widget.itinerary.itemsByDay;
+  late final GooglePlacesApi _placesApi;
+  late final bool _ownsPlacesApi;
+  final Map<String, Future<GooglePlace>> _placeDetails = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsPlacesApi = widget.placesApi == null;
+    _placesApi = widget.placesApi ?? GooglePlacesApi();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsPlacesApi) _placesApi.close();
+    super.dispose();
+  }
 
   Future<String?> _askForName({
     required String prompt,
@@ -78,6 +102,40 @@ class _EditItineraryPageState extends State<EditItineraryPage> {
     });
   }
 
+  Future<void> _addPlace() async {
+    final trip = widget.itinerary;
+    final place = await Navigator.of(context).push<GooglePlace>(
+      MaterialPageRoute(
+        builder: (_) => GooglePlaceSearchPage(
+          destination: trip.destination,
+          placesApi: _placesApi,
+        ),
+      ),
+    );
+    if (!mounted || place == null) return;
+    final day = DateUtils.isSameDay(trip.startDate, trip.endDate)
+        ? DateUtils.dateOnly(trip.startDate)
+        : await _pickDay(trip.startDate);
+    if (!mounted || day == null) return;
+
+    setState(() {
+      _placeDetails[place.placeId] = Future.value(place);
+      _days.putIfAbsent(day, () => []).add(
+            ItineraryItem(
+              date: day,
+              title: 'Google Maps place',
+              googlePlaceId: place.placeId,
+            ),
+          );
+    });
+  }
+
+  Future<GooglePlace> _getPlaceDetails(String placeId) =>
+      _placeDetails.putIfAbsent(
+        placeId,
+        () => _placesApi.getPlaceDetails(placeId),
+      );
+
   Future<void> _renameActivity(DateTime day, int index) async {
     final item = _days[day]![index];
     final updatedTitle = await _askForName(
@@ -119,7 +177,11 @@ class _EditItineraryPageState extends State<EditItineraryPage> {
       _removeActivity(source.day, oldIndex);
       final item = sameDay
           ? source.item
-          : ItineraryItem(date: day, title: source.item.title);
+          : ItineraryItem(
+              date: day,
+              title: source.item.title,
+              googlePlaceId: source.item.googlePlaceId,
+            );
       _days.putIfAbsent(day, () => []).insert(targetIndex, item);
     });
   }
@@ -174,13 +236,20 @@ class _EditItineraryPageState extends State<EditItineraryPage> {
                             trip.destination,
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: TextButton.icon(
-                              onPressed: _addActivity,
-                              icon: const Icon(Icons.add),
-                              label: const Text('Add activity'),
-                            ),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              TextButton.icon(
+                                onPressed: _addActivity,
+                                icon: const Icon(Icons.add),
+                                label: const Text('Add activity'),
+                              ),
+                              TextButton.icon(
+                                onPressed: _addPlace,
+                                icon: const Icon(Icons.location_searching),
+                                label: const Text('Find a place'),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -251,76 +320,140 @@ class _EditItineraryPageState extends State<EditItineraryPage> {
             splitRow: true,
             onDrop: (source, after) =>
                 _placeActivity(source, day, index + (after ? 1 : 0)),
-            child: ListTile(
-              leading: canMoveBetweenDays || items.length > 1
-                  ? Draggable<_ActivityDrag>(
-                      data: (day: day, item: item),
-                      maxSimultaneousDrags: 1,
-                      dragAnchorStrategy: pointerDragAnchorStrategy,
-                      feedback: _dragLabel(context, item.title),
-                      child: Semantics(
-                        label: 'Drag ${item.title}',
-                        child: const MouseRegion(
-                          cursor: SystemMouseCursors.grab,
-                          child: Padding(
-                            padding: EdgeInsets.all(10),
-                            child: Icon(Icons.drag_handle),
-                          ),
-                        ),
-                      ),
-                    )
-                  : null,
-              title: Text(item.title),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: 'Rename ${item.title}',
-                    icon: const Icon(Icons.edit_outlined),
-                    onPressed: () => _renameActivity(day, index),
-                  ),
-                  IconButton(
-                    tooltip: 'Remove ${item.title}',
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () =>
-                        setState(() => _removeActivity(day, index)),
-                  ),
-                  PopupMenuButton<_ActivityMove>(
-                    tooltip: 'Move ${item.title}',
-                    enabled: canMoveBetweenDays || items.length > 1,
-                    onSelected: (move) {
-                      switch (move) {
-                        case _ActivityMove.up:
-                          _reorderActivity(day, index, -1);
-                        case _ActivityMove.down:
-                          _reorderActivity(day, index, 1);
-                        case _ActivityMove.anotherDay:
-                          _moveActivity(day, index);
-                      }
-                    },
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: _ActivityMove.up,
-                        enabled: index > 0,
-                        child: const Text('Move up'),
-                      ),
-                      PopupMenuItem(
-                        value: _ActivityMove.down,
-                        enabled: index < items.length - 1,
-                        child: const Text('Move down'),
-                      ),
-                      if (canMoveBetweenDays)
-                        const PopupMenuItem(
-                          value: _ActivityMove.anotherDay,
-                          child: Text('Move to another day'),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
+            child: _buildActivityTile(
+              context,
+              day,
+              index,
+              item,
+              canMoveBetweenDays,
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildActivityTile(
+    BuildContext context,
+    DateTime day,
+    int index,
+    ItineraryItem item,
+    bool canMoveBetweenDays,
+  ) {
+    final placeId = item.googlePlaceId;
+    if (placeId == null) {
+      return _buildActivityTileContent(
+        context,
+        day,
+        index,
+        item,
+        canMoveBetweenDays,
+        title: item.title,
+      );
+    }
+
+    return FutureBuilder<GooglePlace>(
+      future: _getPlaceDetails(placeId),
+      builder: (context, snapshot) {
+        final title = snapshot.data?.name ??
+          (snapshot.hasError
+              ? 'Place details unavailable'
+              : 'Loading place details…');
+        final subtitle = snapshot.hasError
+          ? '${snapshot.error}\nGoogle Maps'
+          : snapshot.data == null
+              ? null
+              : '${snapshot.data!.address}\nGoogle Maps';
+        return _buildActivityTileContent(
+          context,
+          day,
+          index,
+          item,
+          canMoveBetweenDays,
+          title: title,
+          subtitle: subtitle,
+        );
+      },
+    );
+  }
+
+  Widget _buildActivityTileContent(
+    BuildContext context,
+    DateTime day,
+    int index,
+    ItineraryItem item,
+    bool canMoveBetweenDays, {
+    required String title,
+    String? subtitle,
+  }) {
+    final items = _days[day]!;
+    return ListTile(
+      leading: canMoveBetweenDays || items.length > 1
+          ? Draggable<_ActivityDrag>(
+            data: (day: day, item: item),
+            maxSimultaneousDrags: 1,
+            dragAnchorStrategy: pointerDragAnchorStrategy,
+            feedback: _dragLabel(context, title),
+            child: Semantics(
+              label: 'Drag $title',
+              child: const MouseRegion(
+                cursor: SystemMouseCursors.grab,
+                child: Padding(
+                  padding: EdgeInsets.all(10),
+                  child: Icon(Icons.drag_handle),
+                ),
+              ),
+            ),
+          )
+          : null,
+      title: Text(title),
+      subtitle: subtitle == null ? null : Text(subtitle),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (item.googlePlaceId == null)
+          IconButton(
+            tooltip: 'Rename $title',
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => _renameActivity(day, index),
+          ),
+          IconButton(
+          tooltip: 'Remove $title',
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () => setState(() => _removeActivity(day, index)),
+          ),
+          PopupMenuButton<_ActivityMove>(
+          tooltip: 'Move $title',
+          enabled: canMoveBetweenDays || items.length > 1,
+          onSelected: (move) {
+            switch (move) {
+              case _ActivityMove.up:
+                _reorderActivity(day, index, -1);
+              case _ActivityMove.down:
+                _reorderActivity(day, index, 1);
+              case _ActivityMove.anotherDay:
+                _moveActivity(day, index);
+            }
+          },
+          itemBuilder: (_) => [
+            PopupMenuItem(
+              value: _ActivityMove.up,
+              enabled: index > 0,
+              child: const Text('Move up'),
+            ),
+            PopupMenuItem(
+              value: _ActivityMove.down,
+              enabled: index < items.length - 1,
+              child: const Text('Move down'),
+            ),
+            if (canMoveBetweenDays)
+              const PopupMenuItem(
+                value: _ActivityMove.anotherDay,
+                child: Text('Move to another day'),
+              ),
+          ],
+          ),
+        ],
+      ),
     );
   }
 }
