@@ -123,7 +123,18 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
       icon: const Icon(Icons.edit_outlined, size: 18),
       label: const Text('Edit itinerary'),
     );
-    if (!kIsWeb) return edit;
+    final save = FilledButton.icon(
+      onPressed: () => Navigator.of(context).pop(itinerary),
+      style: style,
+      icon: const Icon(Icons.check),
+      label: const Text('Save itinerary'),
+    );
+    if (!kIsWeb) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [edit, const SizedBox(height: 12), save],
+      );
+    }
 
     final export = OutlinedButton.icon(
       onPressed: () => _exportItinerary(itinerary),
@@ -134,18 +145,21 @@ class _NewItineraryPageState extends State<NewItineraryPage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
-        if (constraints.maxWidth < 340 * scale) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [edit, const SizedBox(height: 12), export],
-          );
-        }
-        return Row(
-          children: [
-            Expanded(child: edit),
-            const SizedBox(width: 12),
-            Expanded(child: export),
-          ],
+        final tripActions = constraints.maxWidth < 340 * scale
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [edit, const SizedBox(height: 12), export],
+              )
+            : Row(
+                children: [
+                  Expanded(child: edit),
+                  const SizedBox(width: 12),
+                  Expanded(child: export),
+                ],
+              );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [tripActions, const SizedBox(height: 12), save],
         );
       },
     );
