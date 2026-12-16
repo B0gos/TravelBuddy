@@ -28,11 +28,11 @@ Here are links to issues we worked on but did not complete in this sprint:
 ## Code Files for Review
 Please review the following code files, which were actively developed during this
 sprint, for quality:
-* [Backend API server.js file](https://github.com/B0gos/TravelBuddy/code/backend/src/server.js)
-* [Dockerfile](https://github.com/B0gos/TravelBuddy/code/backend/src/Dockerfile)
-* [Docker Compose file](https://github.com/B0gos/TravelBuddy/code/backend/docker-compose.yml)
-* [Github Workflow](https://github.com/B0gos/TravelBuddy/.github/workflows/deply-backend_on-push.yml)
-* [Flutter demo code](https://github.com/B0gos/TravelBuddy/code/frontend/)
+* [Backend API server.js file](https://github.com/B0gos/TravelBuddy/blob/master/code/backend/src/server.js)
+* [Dockerfile](https://github.com/B0gos/TravelBuddy/blob/master/code/backend/src/Dockerfile)
+* [Docker Compose file](https://github.com/B0gos/TravelBuddy/blob/master/code/backend/docker-compose.yml)
+* [Github Workflow](https://github.com/B0gos/TravelBuddy/blob/master/.github/workflows/deply-backend_on-push.yml)
+* [Flutter demo code](https://github.com/B0gos/TravelBuddy/blob/master/code/frontend/)
 ## Retrospective Summary
 Here's what went well:
 * Got most of what we planned done
