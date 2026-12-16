@@ -4,18 +4,9 @@ Video Link: [Submitted on canvas]
 * Updates automatically roll out
 * There is an installable app
 ## Work Summary (Developer Facing)
-Provide a one paragraph synposis of what your team accomplished this sprint. Don't
-repeat the "What's New" list of features. Instead, help the instructor understand
-how you went about the work described there, any barriers you overcame, and any
-significant learnings for your team.
+We built a foundation for the project, choosing which tools and structure we will use to create the rest of the application. We also implmeneted a CI/CD pipline to deploy our backend on commits to master. And were able to compile the flutter demo on our machines.
 ## Unfinished Work
-If applicable, explain the work you did not finish in this sprint. For issues/user
-stories in the current sprint that have not been closed, (a) any progress toward
-completion of the issues has been clearly tracked (by checking the checkboxes of
-acceptance criteria), (b) a comment has been added to the issue to explain why the
-issue could not be completed (e.g., "we ran out of time" or "we did not anticipate
-it would be so much work"), and (c) the issue is added to a subsequent sprint, so
-that it can be addressed later.
+We did not finish our user database integration with the backend. This was due to there being no current login feature or class definitions in code. Which made it hard to plan out how we would structure our database. Though we could use our UML diagrams for this, we have decided to postpone it until the login frontend part is finished so we are sure we are only implmenting what is needed.
 ## Completed Issues/User Stories
 Here are links to the issues that we completed in this sprint:
 * https://github.com/B0gos/TravelBuddy/issues/11 11
@@ -52,18 +43,9 @@ Video Link: [Submitted on canvas]
 * User can search for places to add to an itinerary
 * User can view all itineraries they have made/imported
 ## Work Summary (Developer Facing)
-Provide a one paragraph synposis of what your team accomplished this sprint. Don't
-repeat the "What's New" list of features. Instead, help the instructor understand
-how you went about the work described there, any barriers you overcame, and any
-significant learnings for your team.
+We finished what is basically a minimuim viable product, however without the AI integration this app is supposed to have. With the backend supporting google maps api calls, and the frontend being able to create / edit / view itineraries. And using that maps api to add itinerary items. This means most of our frontend is finished, and the backend just needs the database integration and openai inegration. Along with helpers in the frontend to utilize those features.
 ## Unfinished Work
-If applicable, explain the work you did not finish in this sprint. For issues/user
-stories in the current sprint that have not been closed, (a) any progress toward
-completion of the issues has been clearly tracked (by checking the checkboxes of
-acceptance criteria), (b) a comment has been added to the issue to explain why the
-issue could not be completed (e.g., "we ran out of time" or "we did not anticipate
-it would be so much work"), and (c) the issue is added to a subsequent sprint, so
-that it can be addressed later.
+Same as last sprint, we did not implement the database integration, for the same reasons as last sprint. However, we also did not implement the proposal class, as this would be directly connected to the openAI integration, which was not completed this sprint, so we did not work on it. As for the openai integration itself, we ran into issues near the end of the sprint due to reaching our token limit, and have chosen to postpone this addition until next sprint rather than buying tokens.
 ## Completed Issues/User Stories
 Here are links to the issues that we completed in this sprint:
 * https://github.com/B0gos/TravelBuddy/issues/23 23
